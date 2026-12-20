@@ -1,29 +1,32 @@
-# Gather — Event Management Prototype
+# Gather — Smart Event Management & QR Check-In
 
-A Flutter event-discovery prototype with a home dashboard, event listings,
-saved tickets, a navigation drawer, and QR-based attendance check-in.
+A Flutter event-management app with a local SQLite database. Attendees can
+discover campus events, filter by category or date, RSVP, and present a
+generated QR pass. Organizers can manage events, verify passes at check-in, and
+view registration and check-in analytics.
 
-## Features
-
-- Browse sample events and add or remove them from **My tickets**.
-- Open the scanner from the home check-in card, a ticket, or the central scan
-  action.
-- Scan an event QR code with the device camera and see an attendance
-  confirmation.
-- Navigate between Home, Explore, Tickets, and Profile from the bottom bar or
-  drawer.
+Organizers can display an event-wide check-in QR code on screen or export it as
+a PDF. Attendees can scan the event QR with the camera or choose its image from
+their gallery; organizers can also scan individual attendee passes.
 
 ## Run
-
-Fetch dependencies and launch the app with Flutter:
 
 ```sh
 flutter pub get
 flutter run
 ```
 
-The scanner requires camera access. Android and iOS permission descriptions are
-included in their platform manifests.
+The app creates `smart_events.db` on first launch and seeds starter accounts and
+three upcoming campus events. Sign in using either account (password `123456`):
 
-This is a client-side prototype: event data and ticket selections are sample
-data held in memory, and a successful scan is not validated by a backend.
+- Attendee: `attendee@campus.edu`
+- Organizer: `organizer@campus.edu`
+
+Use the sign-out control to switch roles on the same device. New attendee and
+organizer accounts can also be created from the sign-in screen. Event posters
+are stored as a local path or URL.
+
+Live QR scanning requires camera access; attendees can also scan from their
+gallery. The Android and iOS camera permissions are already configured.
+Database operations and accounts are local to the device; this prototype does
+not synchronize data between devices.
