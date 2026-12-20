@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/event_model.dart';
+import '../models/participant_detail.dart';
 import '../models/registration_model.dart';
 import '../models/user_model.dart';
 
@@ -269,6 +270,21 @@ class DatabaseHelper {
       where: 'id = ? AND organizer_id = ?',
       whereArgs: [eventId, organizerId],
     );
+  }
+
+  Future<List<ParticipantDetail>> getEventParticipants(int eventId) async {
+    final db = await database;
+    final rows = await db.rawQuery(
+      '''
+      SELECT u.name, u.email, r.status, r.registered_at, r.checked_in_at
+      FROM registrations r
+      JOIN users u ON u.id = r.user_id
+      WHERE r.event_id = ?
+      ORDER BY r.registered_at DESC
+    ''',
+      [eventId],
+    );
+    return rows.map(ParticipantDetail.fromMap).toList();
   }
 
   Future<RegistrationModel> registerForEvent(int eventId, int userId) async {

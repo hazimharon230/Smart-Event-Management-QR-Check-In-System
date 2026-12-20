@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../database/database_helper.dart';
 import '../models/event_model.dart';
 import '../models/user_model.dart';
+import 'event_participants_page.dart';
 import '../services/session_service.dart';
 
 class OrganizerHomePage extends StatefulWidget {
@@ -197,6 +198,13 @@ class _OrganizerHomePageState extends State<OrganizerHomePage> {
     );
   }
 
+  Future<void> _openParticipants(EventModel event) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => EventParticipantsPage(event: event)),
+    );
+    await _refresh(selectEventId: event.id);
+  }
+
   Future<void> _selectEvent(int? eventId) async {
     if (eventId == null) return;
     final analytics = await DatabaseHelper.instance.getEventAnalytics(eventId);
@@ -374,26 +382,43 @@ class _OrganizerHomePageState extends State<OrganizerHomePage> {
                           '${event.registeredCount}/${event.capacity} registered',
                         ),
                         isThreeLine: true,
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (action) {
-                            if (action == 'edit') _openEventForm(event);
-                            if (action == 'delete') _deleteEvent(event);
-                            if (action == 'qr_pdf') _exportEventQrPdf(event);
-                            if (action == 'show_qr') _showEventQr(event);
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(
-                              value: 'show_qr',
-                              child: Text('Show event QR on screen'),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'View participants',
+                              onPressed: () => _openParticipants(event),
+                              icon: const Icon(Icons.people_alt_outlined),
                             ),
-                            PopupMenuItem(
-                              value: 'qr_pdf',
-                              child: Text('Download event QR (PDF)'),
-                            ),
-                            PopupMenuItem(value: 'edit', child: Text('Edit')),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Delete'),
+                            PopupMenuButton<String>(
+                              onSelected: (action) {
+                                if (action == 'edit') _openEventForm(event);
+                                if (action == 'delete') _deleteEvent(event);
+                                if (action == 'qr_pdf') {
+                                  _exportEventQrPdf(event);
+                                }
+                                if (action == 'show_qr') {
+                                  _showEventQr(event);
+                                }
+                              },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(
+                                  value: 'show_qr',
+                                  child: Text('Show event QR on screen'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'qr_pdf',
+                                  child: Text('Download event QR (PDF)'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'edit',
+                                  child: Text('Edit'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text('Delete'),
+                                ),
+                              ],
                             ),
                           ],
                         ),
